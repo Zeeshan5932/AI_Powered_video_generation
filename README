@@ -1,0 +1,175 @@
+
+
+# 🎬 AI-Powered Vertical Video Generator (n8n Workflow)
+
+This project is an automated **AI short-form video generation system** built in **n8n**.
+
+It researches Amazon seller topics, writes a viral script in Roman Urdu, generates cinematic AI video clips, creates voiceover using AI voice cloning, merges everything with FFmpeg, and uploads the final vertical video to Google Drive.
+
+The full workflow JSON file is included here:
+📂 Workflow File: 
+
+---
+
+## 🚀 What This Workflow Does
+
+This automation creates a complete 60-second vertical video (9:16) from scratch.
+
+### Step-by-step process:
+
+1. **Random Topic Selection**
+
+   * Picks a random Amazon seller-related topic.
+   * Randomizes hook, tone, pacing, and script style.
+
+2. **AI Research (Tavily API)**
+
+   * Pulls real-time research insights.
+   * Extracts useful information for script generation.
+
+3. **Script Generation (Claude via Anthropic)**
+
+   * Generates a 60-second script in **Roman Urdu**.
+   * Uses PAS framework (Problem → Agitate → Solution).
+   * Structured into 6-second scenes.
+   * Fully randomized storytelling style.
+
+4. **Scene Splitting**
+
+   * Breaks the script into structured scenes.
+   * Each scene is processed individually.
+
+5. **AI Video Generation (Kie AI / Grok Imagine)**
+
+   * Generates cinematic vertical video clips.
+   * No subtitles.
+   * No overlays.
+   * Clean 9:16 short-form optimized visuals.
+
+6. **Voiceover (ElevenLabs)**
+
+   * Converts full script into natural AI voice.
+   * Multilingual model support.
+
+7. **Video Merging (FFmpeg via Code Node)**
+
+   * Concatenates all video clips.
+   * Adds AI voiceover.
+   * Outputs final short video.
+
+8. **Upload to Google Drive**
+
+   * Automatically uploads the final .mp4 file.
+   * Ready to post on TikTok, Instagram Reels, or YouTube Shorts.
+
+---
+
+## 🧠 Tech Stack
+
+* **n8n**
+* **Anthropic Claude (Script + Scene Prompts)**
+* **Tavily Research API**
+* **Kie AI (Text-to-Video)**
+* **ElevenLabs (Voice Cloning / TTS)**
+* **FFmpeg**
+* **Google Drive API**
+
+---
+
+## 🎯 Key Features
+
+* Fully automated content pipeline
+* Randomized viral hooks and styles
+* Research-backed scripts
+* Roman Urdu narration
+* AI-generated cinematic video
+* AI voiceover
+* Automatic merging and upload
+* Short-form optimized (60 seconds, 9:16)
+
+---
+
+## ⚙️ Setup Instructions
+
+### 1. Import Workflow
+
+* Open n8n
+* Import the JSON file included in this repository
+
+### 2. Configure Credentials
+
+You will need API keys for:
+
+* Tavily
+* Anthropic
+* ElevenLabs
+* Kie AI
+* Google Drive
+
+Replace credentials inside the workflow with your own.
+
+### 3. Enable FFmpeg
+
+Your n8n environment must support:
+
+* Node.js child_process
+* FFmpeg installed on the server
+
+If self-hosting, install FFmpeg:
+
+```bash
+sudo apt install ffmpeg
+```
+
+### 4. Run Manually (or Schedule)
+
+* Start with Manual Trigger
+* Or convert to Cron for automated daily posting
+
+---
+
+## 📌 Use Case
+
+This workflow is ideal for:
+
+* Amazon seller content creators
+* Faceless TikTok automation
+* Instagram Reels automation
+* AI content agencies
+* YouTube Shorts automation
+* E-commerce educational content
+
+---
+
+## 🔥 Why This Is Powerful
+
+Instead of manually:
+
+* Researching
+* Writing scripts
+* Recording voice
+* Editing clips
+* Syncing audio
+* Uploading videos
+
+This workflow does everything automatically.
+
+---
+
+## ⚠️ Important Notes
+
+* Monitor API costs.
+* Ensure your video generation API supports high request volume.
+* Adjust wait times if your video provider needs longer rendering time.
+* Always review content quality before large-scale publishing.
+
+---
+
+## 📈 Future Improvements (Optional Ideas)
+
+* Add auto-posting to TikTok/Instagram
+* Add caption generation
+* Add background music
+* Add analytics tracking
+* Add niche selection logic
+
