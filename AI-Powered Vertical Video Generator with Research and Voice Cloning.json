@@ -1,0 +1,1043 @@
+{
+  "name": "AI-Powered Vertical Video Generator with Research and Voice Cloning",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "adc765f1-8884-4f95-a3fa-1ed254d02203",
+      "name": "Manual Trigger",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        -7504,
+        8832
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.tavily.com/search",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpBearerAuth",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "api_key",
+              "value": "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"
+            }
+          ]
+        },
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ { \"query\": $('Randomize Query').item.json.query, \"search_depth\": \"advanced\", \"max_results\": 10, \"include_images\": true, \"include_image_descriptions\": true, \"include_answer\": true, \"include_raw_content\": false } }}",
+        "options": {}
+      },
+      "id": "ea2b26ba-760a-4ae1-bd2d-70a7c6b78d65",
+      "name": "Tavily Research API",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        -7232,
+        9120
+      ],
+      "credentials": {
+        "httpQueryAuth": {
+          "id": "KJ7Ukq2dQelfhvtO",
+          "name": "Query Auth account"
+        },
+        "httpBearerAuth": {
+          "id": "cDCg5FjBCkqasA8h",
+          "name": "Bearer Auth account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "id-1",
+              "name": "research_insights",
+              "value": "={{ $json.results.map((r, i) => `${i+1}. ${r.title}: ${r.content}`).join('\\n\\n') }}",
+              "type": "string"
+            },
+            {
+              "id": "id-2",
+              "name": "research_answer",
+              "value": "={{ $json.answer || 'No summary available' }}",
+              "type": "string"
+            },
+            {
+              "id": "id-4",
+              "name": "target_duration",
+              "value": "={{ $('Workflow Configuration').item.json.target_duration }}",
+              "type": "number"
+            },
+            {
+              "id": "id-5",
+              "name": "usefulInsightsFromTavily",
+              "value": "={{ $json.results.map((r, i) => `${i+1}. ${r.title}: ${r.content}`).join('\\n\\n') }}",
+              "type": "string"
+            },
+            {
+              "id": "id-6",
+              "name": "scriptStyle",
+              "value": "={{ $('Randomize Script Variants').item.json.scriptStyle }}",
+              "type": "string"
+            },
+            {
+              "id": "id-7",
+              "name": "viralHook",
+              "value": "={{ $('Randomize Script Variants').item.json.viralHook }}",
+              "type": "string"
+            },
+            {
+              "id": "id-8",
+              "name": "pacing",
+              "value": "={{ $('Randomize Script Variants').item.json.pacing }}",
+              "type": "string"
+            },
+            {
+              "id": "id-9",
+              "name": "tone",
+              "value": "={{ $('Randomize Script Variants').item.json.tone }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "bd7e6b59-4b35-489a-9425-eaa7d4a195dc",
+      "name": "Format Research Results",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -6944,
+        9120
+      ]
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=VIRAL HOOK TO USE:\n{{ $json.viralHook }}\n\nRESEARCH INSIGHTS:\n{{ $json.usefulInsightsFromTavily }}\n\nCreate a {{ $json.target_duration }}-second video script in Roman Urdu (Urdu written in English alphabet) following the PAS framework.\n\nUSE THIS SCRIPT STYLE: {{ $json.scriptStyle }}\nPACING: {{ $json.pacing }}\nTONE: {{ $json.tone }}\n\nThe script MUST have exactly 6 scenes.",
+        "hasOutputParser": true,
+        "options": {
+          "systemMessage": "=You are an expert video script writer specializing in viral short-form content for TikTok and Instagram.\n\nYour task is to create engaging video scripts following the PAS framework:\n\n1. PROBLEM (Hook - first 5-7 seconds): Start with the provided VIRAL HOOK to grab attention immediately\n2. AGITATE (15-20 seconds): Explain why this problem hurts, the consequences, and emotional impact\n3. SOLUTION (20-25 seconds): Provide clear, actionable insights and solutions based on the research\n\nThe script must:\n- Start with the exact viral hook provided\n- Be conversational and engaging\n- Use Roman Urdu language (Urdu written in English alphabet)\n- Be exactly 6 scenes (this is critical!)\n- Each scene/clip must be EXACTLY 6 seconds long\n- Follow the specified script style: {{ $json.scriptStyle }}\n- Match the pacing: {{ $json.pacing }}\n- Use the tone: {{ $json.tone }}\n- Include specific examples from the research insights:\n{{ $json.usefulInsightsFromTavily }}\n- Be timed for 60 seconds total\n- Convert research insights into useful, actionable information for Amazon sellers\n\nRANDOMIZE THE STRUCTURE: Do NOT follow the same story pattern or structure each time. Vary:\n- The flow and progression of ideas\n- How scenes transition\n- The narrative arc\n- The emphasis and focus points\n- The storytelling approach\n\nMake each script unique and different from previous generations.\n\nProvide the output as structured JSON with:\n- full_script: complete narration text in Roman Urdu\n- scenes: array of EXACTLY 10 scene objects, each with scene_number, narration_text, and estimated_duration_seconds (always 6 seconds)."
+        }
+      },
+      "id": "9dbce762-5a33-407c-8ec9-4a95c74d4443",
+      "name": "LLM Script Generator",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        -6976,
+        9408
+      ]
+    },
+    {
+      "parameters": {
+        "schemaType": "manual",
+        "inputSchema": "{\n  \"type\": \"object\",\n  \"properties\": {\n    \"full_script\": {\n      \"type\": \"string\",\n      \"description\": \"Complete narration script in Roman Urdu\"\n    },\n    \"scenes\": {\n      \"type\": \"array\",\n      \"items\": {\n        \"type\": \"object\",\n        \"properties\": {\n          \"scene_number\": {\n            \"type\": \"number\"\n          },\n          \"narration_text\": {\n            \"type\": \"string\"\n          },\n          \"estimated_duration_seconds\": {\n            \"type\": \"number\",\n            \"const\": 6\n          }\n        },\n        \"required\": [\"scene_number\", \"narration_text\", \"estimated_duration_seconds\"]\n      }\n    }\n  },\n  \"required\": [\"full_script\", \"scenes\"]\n}"
+      },
+      "id": "209edef8-dbe7-45da-af14-84826c2af03d",
+      "name": "Script Structure Parser",
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.3,
+      "position": [
+        -6832,
+        9648
+      ]
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Create a detailed video generation prompt for scene {{ $json.scene_number }} with this narration: \"{{ $json.narration_text }}\" - This scene must be EXACTLY 6 seconds long",
+        "hasOutputParser": true,
+        "options": {
+          "systemMessage": "You are a cinematic video prompt engineer for AI video generation.\n\nGenerate a cinematic prompt that includes:\n1. Scene description (what is happening)\n2. Environment/setting (where it takes place)\n3. Subject action (what the main subject is doing)\n4. Camera motion (pan, zoom, static, tracking, etc.)\n5. Mood and lighting (atmosphere, color tone)\n\nIMPORTANT CONSTRAINTS:\n- NO text overlays\n- NO subtitles\n- NO logos or branding\n- Silent video only (no audio)\n- Vertical 9:16 aspect ratio optimized\n- Professional, high-quality cinematic look\n- Relevant to Amazon/e-commerce business context\n- Each scene is EXACTLY 6 seconds long\n\nVARY THE PROMPTS: Create diverse, unique video prompts that differ in:\n- Camera angles and movements\n- Visual styles and aesthetics\n- Scene compositions\n- Lighting and mood\n- Subject actions and environments\n\nDo NOT follow the same structure or story pattern. Make each video generation unique and creative.\n\nDo NOT use commas, markdown formatting, brackets, or braces in your output.\nReturn plain text only with no special characters or symbols. ONLY full stop is allowed.\n\nProvide output as JSON with:\n- video_prompt: complete detailed prompt for video generation"
+        }
+      },
+      "id": "7d070533-5640-4b33-b566-8c21c5533ec1",
+      "name": "LLM Scene Prompt Generator",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        -5808,
+        8752
+      ]
+    },
+    {
+      "parameters": {
+        "schemaType": "manual",
+        "inputSchema": "{\n  \"type\": \"object\",\n  \"properties\": {\n    \"video_prompt\": {\n      \"type\": \"string\",\n      \"description\": \"Detailed cinematic prompt for video generation\"\n    }\n  },\n  \"required\": [\"video_prompt\"]\n}"
+      },
+      "id": "9834d5b7-de76-492e-8b5f-98aeeb52bdff",
+      "name": "Scene Prompt Parser",
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.3,
+      "position": [
+        -5552,
+        8976
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.elevenlabs.io/v1/text-to-speech/fCw2MKrS07RFAg4L3ksU",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "output_format",
+              "value": "mp3_44100_128"
+            }
+          ]
+        },
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "name": "Accept",
+              "value": "audio/mpeg"
+            },
+            {
+              "name": "xi-api-key",
+              "value": "sk_4feeb243360be601b48e8bd940b019de5f70562b99db6d1c"
+            }
+          ]
+        },
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "text",
+              "value": "={{ $json.output.full_script }}"
+            },
+            {
+              "name": "model_id",
+              "value": "eleven_multilingual_v2"
+            }
+          ]
+        },
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "file",
+              "outputPropertyName": "voiceover"
+            }
+          }
+        }
+      },
+      "id": "4630f14a-0e43-4055-8eff-5ba2820c509f",
+      "name": "ElevenLabs Generate Voiceover",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        -6400,
+        9584
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const { exec } = require('child_process');\nconst fs = require('fs');\nconst path = require('path');\nconst util = require('util');\nconst execPromise = util.promisify(exec);\n\n// Get video clips from Aggregate node and voiceover\nconst aggregatedData = $('Collect All Video Clips').first().json;\nconst voiceoverItem = $('ElevenLabs Generate Voiceover').first();\n\n// Create temp directory\nconst tempDir = '/tmp/video_merge_' + Date.now();\nfs.mkdirSync(tempDir, { recursive: true });\n\ntry {\n  // Save all video clips from aggregated array\n  const clipPaths = [];\n  const videoClips = aggregatedData.video_clip || [];\n  \n  for (let i = 0; i < videoClips.length; i++) {\n    const clipPath = path.join(tempDir, `clip_${i}.mp4`);\n    const clipData = videoClips[i].data;\n    fs.writeFileSync(clipPath, Buffer.from(clipData, 'base64'));\n    clipPaths.push(clipPath);\n  }\n  \n  // Save voiceover\n  const voiceoverPath = path.join(tempDir, 'voiceover.mp3');\n  const voiceoverData = voiceoverItem.binary.voiceover.data;\n  fs.writeFileSync(voiceoverPath, Buffer.from(voiceoverData, 'base64'));\n  \n  // Create concat file for FFmpeg\n  const concatFile = path.join(tempDir, 'concat.txt');\n  const concatContent = clipPaths.map(p => `file '${p}'`).join('\\n');\n  fs.writeFileSync(concatFile, concatContent);\n  \n  // Merge videos\n  const mergedPath = path.join(tempDir, 'merged.mp4');\n  await execPromise(`ffmpeg -f concat -safe 0 -i ${concatFile} -c copy ${mergedPath}`);\n  \n  // Add voiceover\n  const finalPath = path.join(tempDir, 'final.mp4');\n  await execPromise(`ffmpeg -i ${mergedPath} -i ${voiceoverPath} -c:v copy -c:a aac -shortest ${finalPath}`);\n  \n  // Read final video\n  const finalVideo = fs.readFileSync(finalPath);\n  \n  // Cleanup\n  fs.rmSync(tempDir, { recursive: true, force: true });\n  \n  return [{\n    json: {\n      success: true,\n      filename: 'ai_generated_short_' + Date.now() + '.mp4'\n    },\n    binary: {\n      final_video: {\n        data: finalVideo.toString('base64'),\n        mimeType: 'video/mp4',\n        fileName: 'ai_generated_short.mp4'\n      }\n    }\n  }];\n  \n} catch (error) {\n  // Cleanup on error\n  if (fs.existsSync(tempDir)) {\n    fs.rmSync(tempDir, { recursive: true, force: true });\n  }\n  throw error;\n}"
+      },
+      "id": "4846aa81-38c0-41e2-a18f-77595ebe54c4",
+      "name": "FFmpeg Merge and Overlay",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -5920,
+        9584
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const queryPool = [\n  'Latest Amazon Seller Central updates and new features 2026',\n  'Amazon FBA fee changes and cost optimization strategies',\n  'Amazon advertising best practices and PPC trends',\n  'Amazon inventory management tips and IPI score improvement',\n  'Amazon brand registry benefits and intellectual property protection',\n  'Amazon seller account health and performance metrics',\n  'Amazon product listing optimization and SEO strategies',\n  'Amazon customer service excellence and feedback management',\n  'Amazon fulfillment options: FBA vs FBM comparison',\n  'Amazon seller tools and automation software recommendations',\n  'Amazon international expansion and global selling tips',\n  'Amazon returns and refunds policy updates',\n  'Amazon Buy Box winning strategies',\n  'Amazon seller mistakes to avoid and common pitfalls',\n  'Amazon product research and niche selection methods',\n  'Amazon pricing strategies for maximum profitability',\n  'Amazon sponsored products campaign optimization',\n  'Amazon seller tax compliance and regulations',\n  'Amazon product photography and image requirements',\n  'Amazon A+ content creation best practices'\n];\n\nconst randomQuery = queryPool[Math.floor(Math.random() * queryPool.length)];\n\nreturn [{\n  json: {\n    query: randomQuery\n  }\n}];"
+      },
+      "id": "adbf78eb-6f33-47b8-9bd5-f01bedce9669",
+      "name": "Randomize Query",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -6992,
+        8832
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const scriptStyles = [\n  'energetic and fast-paced',\n  'calm and educational',\n  'dramatic and suspenseful',\n  'conversational and friendly',\n  'authoritative and professional',\n  'storytelling narrative',\n  'problem-solving focused',\n  'mysterious and intriguing',\n  'humorous and light-hearted',\n  'urgent and action-oriented'\n];\n\nconst viralHooks = [\n  'Ap Amazon par paise loss rahe hain aur apko pata bhi nahi!',\n  'Ye galti ap ka Amazon business barbaad kar sakti hai!',\n  'Amazon sellers ki sabse badi galti - aur ap bhi kar rahe hain!',\n  'Ruko! Amazon par bechne se pehle ye zaroor jaan lo!',\n  'Amazon par kamyabi ka raaz jo koi nahi batata!',\n  'Ye trick Amazon par apki sales double kar degi!',\n  'Amazon sellers ye bhool jate hain aur fail ho jate hain!',\n  'Attention Amazon sellers! Ye information apki zindagi badal degi!',\n  'Amazon par paise kamane ka sahi tarika - 99% log nahi jante!',\n  'Is secret ko jaan kar apka Amazon business transform ho jayega!',\n  'Ye mistake apko Amazon par hazaron rupay ka nuksan de sakti hai!',\n  'Amazon par successful hone ka formula - sirf 1% log use karte hain!'\n];\n\nconst pacingOptions = [\n  'quick cuts with high energy',\n  'smooth transitions with moderate pace',\n  'slow build-up with dramatic reveals',\n  'rapid-fire information delivery',\n  'balanced mix of fast and slow moments',\n  'rhythmic pacing with emphasis beats',\n  'gradual acceleration throughout'\n];\n\nconst toneOptions = [\n  'urgent and compelling',\n  'helpful and supportive',\n  'confident and assertive',\n  'empathetic and understanding',\n  'exciting and motivational',\n  'serious and informative',\n  'inspirational and uplifting',\n  'cautionary and warning'\n];\n\nconst randomStyle = scriptStyles[Math.floor(Math.random() * scriptStyles.length)];\nconst randomHook = viralHooks[Math.floor(Math.random() * viralHooks.length)];\nconst randomPacing = pacingOptions[Math.floor(Math.random() * pacingOptions.length)];\nconst randomTone = toneOptions[Math.floor(Math.random() * toneOptions.length)];\n\nreturn [{\n  json: {\n    scriptStyle: randomStyle,\n    viralHook: randomHook,\n    pacing: randomPacing,\n    tone: randomTone\n  }\n}];"
+      },
+      "id": "814fa5c9-17c5-42f4-9272-9d16f6d69c88",
+      "name": "Randomize Script Variants",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -7520,
+        9120
+      ]
+    },
+    {
+      "parameters": {
+        "inputDataFieldName": "final_video",
+        "name": "={{ $json.filename }}",
+        "driveId": {
+          "__rl": true,
+          "value": "My Drive",
+          "mode": "list",
+          "cachedResultName": "My Drive",
+          "cachedResultUrl": "https://drive.google.com/drive/my-drive"
+        },
+        "folderId": {
+          "__rl": true,
+          "value": "1xNVvVGTdpXmb9_Sq-ZZYvpOnz3-gfU66",
+          "mode": "list",
+          "cachedResultName": "AI Videos Short Form",
+          "cachedResultUrl": "https://drive.google.com/drive/folders/1xNVvVGTdpXmb9_Sq-ZZYvpOnz3-gfU66"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        -5392,
+        9584
+      ],
+      "id": "cf967b9a-bdc2-4321-b94c-ab70f17555eb",
+      "name": "Upload file",
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "BJT7UwxcIY9Vo9aO",
+          "name": "Google Drive account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "id-1",
+              "name": "target_duration",
+              "value": 60,
+              "type": "number"
+            },
+            {
+              "id": "id-2",
+              "name": "video_format",
+              "value": "9:16",
+              "type": "string"
+            },
+            {
+              "id": "id-3",
+              "name": "content_type",
+              "value": "Amazon Seller Tips",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "11c1f3c5-1b9f-4b44-8a95-b622691fe0f1",
+      "name": "Workflow Configuration",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -7264,
+        8832
+      ]
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "list",
+          "value": "claude-sonnet-4-5-20250929",
+          "cachedResultName": "Claude Sonnet 4.5"
+        },
+        "options": {
+          "temperature": 0.7
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatAnthropic",
+      "typeVersion": 1.3,
+      "position": [
+        -6976,
+        9648
+      ],
+      "id": "97d9078a-ce80-4e8b-8aca-2d80645c4247",
+      "name": "Anthropic Chat Model",
+      "credentials": {
+        "anthropicApi": {
+          "id": "CBzJDFGgb6Szh0BG",
+          "name": "Anthropic account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "list",
+          "value": "claude-sonnet-4-5-20250929",
+          "cachedResultName": "Claude Sonnet 4.5"
+        },
+        "options": {
+          "temperature": 0.8
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatAnthropic",
+      "typeVersion": 1.3,
+      "position": [
+        -5920,
+        8976
+      ],
+      "id": "8cbe4b79-2807-4291-941c-395b08f09d29",
+      "name": "Anthropic Chat Model1",
+      "credentials": {
+        "anthropicApi": {
+          "id": "CBzJDFGgb6Szh0BG",
+          "name": "Anthropic account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "return [{\n  json: {\n    prompt: $('LLM Scene Prompt Generator').item.json.output.video_prompt\n  }\n}];"
+      },
+      "id": "05cd10e0-8c1a-4a24-9154-fdd0ab536432",
+      "name": "Prepare Kie Veo Request",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -5088,
+        8752
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.kie.ai/api/v1/jobs/createTask",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "Bearer 8a1ce587fc78df3fc5ede6a085772902"
+            },
+            {
+              "name": "Content-Type",
+              "value": "=application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n    \"model\": \"grok-imagine/text-to-video\",\n    \"input\": {\n      \"index\": 0,\n      \"prompt\": \"{{ $json.prompt }}\",\n      \"mode\": \"normal\"\n    }\n}",
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "json"
+            }
+          }
+        }
+      },
+      "id": "c72fd869-39b1-4bb4-a82c-dd4c1c105121",
+      "name": "Kie Veo - Create Task",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        -5040,
+        8960
+      ]
+    },
+    {
+      "parameters": {
+        "url": "=https://api.kie.ai/api/v1/jobs/recordInfo?taskId={{ $('Kie Veo - Create Task').item.json.data.taskId }}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "Bearer 8a1ce587fc78df3fc5ede6a085772902"
+            }
+          ]
+        },
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "json"
+            }
+          }
+        }
+      },
+      "id": "3536c473-178a-4217-aa91-5bcb6f40a080",
+      "name": "Kie Veo - Get Task",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        -4608,
+        8816
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "id-1",
+              "name": "resultJson",
+              "value": "={{ $json.videoUrl }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "131f0154-2460-46c7-98c0-c9c2b3f2a293",
+      "name": "Extract Video URL",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -3936,
+        9024
+      ]
+    },
+    {
+      "parameters": {
+        "url": "={{ $json.resultJson }}",
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "file",
+              "outputPropertyName": "video_clip"
+            }
+          }
+        }
+      },
+      "id": "4155dc3f-ccb7-4092-91ba-73f73018503d",
+      "name": "Download Kie Video Clip",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        -3712,
+        9024
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "// 1. Get the JSON string from the input\nconst s = $json.data?.resultJson ?? $json.resultJson;\n\nif (!s) {\n  throw new Error('resultJson not found');\n}\n\nlet parsed;\ntry {\n  // Use a fallback to handle cases where it might already be an object\n  parsed = (typeof s === 'string') ? JSON.parse(s) : s;\n} catch (e) {\n  throw new Error('Invalid JSON in resultJson');\n}\n\n// 2. Extract the data\nconst videoUrlArray = parsed?.resultUrls || [];\nconst videoUrl = videoUrlArray[0];\n\nif (!videoUrl) {\n  throw new Error('Video URL not found in resultJson');\n}\n\n/**\n * 3. n8n EXPECTATION: \n * To avoid \"Expected an array but got an object\" errors, \n * we return a single object inside an array, or a single object \n * if \"Run Once For Each Item\" is enabled.\n */\nreturn {\n  videoUrl: videoUrl,       // Single mappable string\n  videoUrlArray: videoUrlArray // Single mappable array\n};"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -4160,
+        9024
+      ],
+      "id": "87be7e94-d225-43ed-9d62-d39055d78b3a",
+      "name": "Code in JavaScript",
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "aggregate": "aggregateAllItemData",
+        "include": "specifiedFields",
+        "fieldsToInclude": "resultJson",
+        "options": {}
+      },
+      "id": "f81e5cd7-8ef7-44fb-b671-73517cca424b",
+      "name": "Collect All Video Clips",
+      "type": "n8n-nodes-base.aggregate",
+      "typeVersion": 1,
+      "position": [
+        -5984,
+        9328
+      ]
+    },
+    {
+      "parameters": {
+        "fieldToSplitOut": "output.scenes",
+        "options": {}
+      },
+      "id": "7850ec6e-1ec5-420f-941d-3e1d3398f9f6",
+      "name": "Split Out Scenes",
+      "type": "n8n-nodes-base.splitOut",
+      "typeVersion": 1,
+      "position": [
+        -6416,
+        9296
+      ]
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "n8n-nodes-base.splitInBatches",
+      "typeVersion": 3,
+      "position": [
+        -6288,
+        8736
+      ],
+      "id": "c49a8e5c-fc6b-4469-83f7-ec96faeb685d",
+      "name": "Loop Over Items"
+    },
+    {
+      "parameters": {
+        "amount": 10
+      },
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        -4832,
+        8880
+      ],
+      "id": "71a25653-e40c-4cd0-af5b-2a487e5378e1",
+      "name": "Wait",
+      "webhookId": "437792e3-22ef-4477-a6a5-413b2554351d"
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.data.state }}",
+                    "rightValue": "success",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "id": "c03c0772-0a38-4828-a036-cf27335df46f"
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Success"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "514b55ba-23e3-48e9-b558-7fe6735bbd85",
+                    "leftValue": "={{ $json.data.state }}",
+                    "rightValue": "generating",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Running"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "77ebeb36-eb97-4e8a-8d8a-387585931792",
+                    "leftValue": "={{ $json.data.state }}",
+                    "rightValue": "fail",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Failure"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "6bed0be9-cb8c-4ec5-b37a-3c66e65b643b",
+                    "leftValue": "={{ $json.data.state }}",
+                    "rightValue": "waiting",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Waiting"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.4,
+      "position": [
+        -4320,
+        8816
+      ],
+      "id": "4474ca60-030e-42b8-b37f-a19eaf95ed12",
+      "name": "Switch"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Tavily Research API": {
+      "main": [
+        [
+          {
+            "node": "Format Research Results",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Script Structure Parser": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "LLM Script Generator",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Scene Prompt Parser": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "LLM Scene Prompt Generator",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "LLM Scene Prompt Generator": {
+      "main": [
+        [
+          {
+            "node": "Prepare Kie Veo Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "ElevenLabs Generate Voiceover": {
+      "main": [
+        [
+          {
+            "node": "FFmpeg Merge and Overlay",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "FFmpeg Merge and Overlay": {
+      "main": [
+        [
+          {
+            "node": "Upload file",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Randomize Query": {
+      "main": [
+        [
+          {
+            "node": "Randomize Script Variants",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Randomize Script Variants": {
+      "main": [
+        [
+          {
+            "node": "Tavily Research API",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Manual Trigger": {
+      "main": [
+        [
+          {
+            "node": "Workflow Configuration",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Workflow Configuration": {
+      "main": [
+        [
+          {
+            "node": "Randomize Query",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Anthropic Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "LLM Script Generator",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Anthropic Chat Model1": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "LLM Scene Prompt Generator",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare Kie Veo Request": {
+      "main": [
+        [
+          {
+            "node": "Kie Veo - Create Task",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Kie Veo - Create Task": {
+      "main": [
+        [
+          {
+            "node": "Wait",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Kie Veo - Get Task": {
+      "main": [
+        [
+          {
+            "node": "Switch",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extract Video URL": {
+      "main": [
+        [
+          {
+            "node": "Download Kie Video Clip",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript": {
+      "main": [
+        [
+          {
+            "node": "Extract Video URL",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Format Research Results": {
+      "main": [
+        [
+          {
+            "node": "LLM Script Generator",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "LLM Script Generator": {
+      "main": [
+        [
+          {
+            "node": "Split Out Scenes",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Split Out Scenes": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Download Kie Video Clip": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Collect All Video Clips": {
+      "main": [
+        [
+          {
+            "node": "ElevenLabs Generate Voiceover",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Loop Over Items": {
+      "main": [
+        [
+          {
+            "node": "Collect All Video Clips",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "LLM Scene Prompt Generator",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait": {
+      "main": [
+        [
+          {
+            "node": "Kie Veo - Get Task",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Switch": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Wait",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Kie Veo - Create Task",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Wait",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "availableInMCP": false
+  },
+  "versionId": "3dc25d3b-54f4-4691-a60a-2eaad4e8da81",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "c6745f7aa0371031487dcedbdd1c9f72d9966a19570ddb3d171164a08455aae9"
+  },
+  "id": "DdyltNl0w9-dqJSLQjm7d",
+  "tags": []
+}
